@@ -87,7 +87,7 @@ function drawPlot() {
     const r = yLo + (yHi - yLo) * i / 5;
     const y = y2(r);
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-    ctx.fillText(r.toFixed(2), 20, y + 7);
+    ctx.fillText(r.toFixed(2), 56, y + 7);
   }
   for (let d = 0; d <= 360; d += 60) {
     const x = x2(d * Math.PI / 180);
@@ -98,7 +98,7 @@ function drawPlot() {
   ctx.font = "22px sans-serif";
   ctx.fillText("mean anomaly", W / 2 - 70, H - 16);
   ctx.save();
-  ctx.translate(30, H / 2 + 90);
+  ctx.translate(18, H / 2 + 90);
   ctx.rotate(-Math.PI / 2);
   ctx.fillText("r / a", 0, 0);
   ctx.restore();
