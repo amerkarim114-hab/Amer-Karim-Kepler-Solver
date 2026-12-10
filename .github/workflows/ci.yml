@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} \
+            -DCMAKE_CXX_FLAGS="-Werror"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: CLI smoke test
+        run: |
+          ./build/kepler-cli --e 0.5 --M 1.0 --json | tee /tmp/single.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('/tmp/single.json'))
+          assert d['converged'] is True, d
+          assert abs(d['E'] - 1.49870113351787) < 1e-9, d
+          assert abs(d['residual']) < 1e-10, d
+          assert d['iterations'] > 0, d
+          print('single solve ok:', d['E'], 'in', d['iterations'], 'iterations')
+          PY
+
+      - name: Sweep smoke test
+        run: |
+          ./build/kepler-cli --sweep --samples 90 --json > /tmp/sweep.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('/tmp/sweep.json'))
+          assert len(d['orbits']) == 3, d
+          for o in d['orbits']:
+              assert len(o['points']) == 90, o['e']
+              assert o['maxIterations'] <= 30, o
+              assert abs(o['rmin'] - o['periapsis']) < 1e-6, o
+              assert abs(o['rmax'] - o['apoapsis']) < 1e-6, o
+          print('sweep ok for e =', [o['e'] for o in d['orbits']])
+          PY
