@@ -1,3 +1,11 @@
+<!-- ak-author -->
+<p align="center">
+  <a href="https://eng-amer-karim.vercel.app"><img src="author.png" width="88" height="88" alt="Eng. Amer Karim"></a><br>
+  <a href="https://eng-amer-karim.vercel.app"><b>Eng. Amer Karim</b> — Senior 2027 · One Day or Day One</a>
+</p>
+
+---
+
 # Amer Karim Kepler Solver
 
 Kepler's equation for elliptic and hyperbolic orbits, in C++17, for physics and orbital mechanics work: given a mean anomaly `M` and an eccentricity `e`, find the eccentric anomaly `E`, the radius, the true anomaly and the velocity.
